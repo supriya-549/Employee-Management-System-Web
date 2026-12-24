@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Dashboard · EmployeeHub{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Employee dashboard</h1><p class="muted">Manage your people, records and employee details.</p></div><button class="primary" onclick="document.getElementById('add-form').scrollIntoView({behavior:'smooth'})">＋ Add employee</button></div>
+<section class="stats">
+<div class="stat"><span>Total employees</span><strong>{{ stats.total }}</strong><small>Employee records</small></div>
+<div class="stat"><span>Departments</span><strong>{{ stats.departments }}</strong><small>Distinct departments</small></div>
+<div class="stat"><span>Average salary</span><strong>₹{{ "{:,.2f}".format(stats.average|float) }}</strong><small>Across all employees</small></div>
+</section>
+<section class="panel" id="add-form"><div class="panel-title"><div><h2>Add employee</h2><p class="muted">Enter employee information below.</p></div></div>
+<form method="post" action="{{ url_for('add_employee') }}" enctype="multipart/form-data" class="employee-form">
+<label>Employee ID<input name="emp_id" placeholder="EMP001" required></label>
+<label>Full name<input name="name" placeholder="Employee name" required></label>
+<label>Department<input name="department" placeholder="Engineering" required></label>
+<label>Salary (₹)<input name="salary" type="number" min="0" step="0.01" placeholder="35000" required></label>
+<label class="file-label">Photo <input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="form-action"><button class="primary">Save employee</button></div>
+</form></section>
+<section class="panel"><div class="panel-title"><div><h2>Employee records</h2><p class="muted">{{ employees|length }} record(s) shown</p></div>
+<div class="toolbar"><form method="get" class="search"><input name="q" value="{{ q }}" placeholder="Search ID, name or department"><button class="secondary">Search</button></form><a class="secondary button-link" href="{{ url_for('export_csv') }}">Export CSV</a></div></div>
+<form method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data" class="import-row"><label>Import CSV <input type="file" name="file" accept=".csv" required></label><button class="secondary">Import</button></form>
+<div class="table-wrap"><table><thead><tr><th>Employee</th><th>ID</th><th>Department</th><th>Salary</th><th>Actions</th></tr></thead><tbody>
+{% for e in employees %}
+<tr><td><div class="person">{% if e.emp_id %}<img class="avatar" src="{{ url_for('employee_photo', emp_id=e.emp_id) }}" onerror="this.style.display='none'">{% endif %}<strong>{{ e.name }}</strong></div></td><td>{{ e.emp_id }}</td><td><span class="dept">{{ e.department }}</span></td><td>₹{{ "{:,.2f}".format(e.salary|float) }}</td><td><details class="actions"><summary>Manage</summary><div class="edit-pop">
+<form method="post" action="{{ url_for('update_employee', emp_id=e.emp_id) }}" enctype="multipart/form-data">
+<label>Name<input name="name" value="{{ e.name }}" required></label><label>Department<input name="department" value="{{ e.department }}" required></label><label>Salary<input name="salary" type="number" min="0" step="0.01" value="{{ e.salary }}" required></label><label>Replace photo<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="primary small">Update</button>
+</form><a class="text-link" target="_blank" href="{{ url_for('print_employee', emp_id=e.emp_id) }}">Print details</a>
+<form method="post" action="{{ url_for('delete_employee', emp_id=e.emp_id) }}" onsubmit="return confirm('Delete this employee?')"><button class="danger small">Delete employee</button></form></div></details></td></tr>
+{% else %}<tr><td colspan="5" class="empty">No employee records yet. Add your first employee above.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
