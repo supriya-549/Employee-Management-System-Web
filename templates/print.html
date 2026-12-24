@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Employee details{% endblock %}
+{% block content %}<section class="panel print-card"><p class="eyebrow">EMPLOYEE MANAGEMENT SYSTEM</p><h1>Employee details</h1><dl><dt>Employee ID</dt><dd>{{ employee.emp_id }}</dd><dt>Name</dt><dd>{{ employee.name }}</dd><dt>Department</dt><dd>{{ employee.department }}</dd><dt>Salary</dt><dd>₹{{ "{:,.2f}".format(employee.salary|float) }}</dd></dl><button class="primary" onclick="window.print()">Print</button></section>{% endblock %}
