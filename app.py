@@ -10,11 +10,10 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-deployment")
+app.secret_key = os.environ["SECRET_KEY"]
 DATABASE_URL = os.environ.get("DATABASE_URL")
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "ChangeMe123!")
-
+ADMIN_USERNAME = os.environ["ADMIN_USERNAME"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 def db():
     return psycopg2.connect(
         host=os.environ["DB_HOST"],
